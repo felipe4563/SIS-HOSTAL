@@ -1,0 +1,15 @@
+node_modules
+npm-debug.log
+.git
+# Secretos: el .env lo lee docker compose en el VPS (env_file), nunca va en la imagen.
+.env
+.env.*
+!.env.example
+# Fotos de habitaciones y datos del cliente: van en un volumen, nunca dentro
+# de la imagen (las imágenes en ghcr.io pueden quedar públicas).
+uploads
+public/qrcodes
+*.sql
+*.bak
+*.log
+test

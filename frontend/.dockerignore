@@ -1,0 +1,9 @@
+node_modules
+dist
+dev-dist
+.git
+npm-debug.log
+# Las VITE_* llegan como build-args; el .env local nunca entra en la imagen.
+.env
+.env.*
+!.env.example

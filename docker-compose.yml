@@ -1,0 +1,41 @@
+# Sistema del hostal en Docker.
+#
+# La base de datos NO está aquí: sigue siendo el MariaDB instalado en el VPS.
+#
+# Las imágenes las construye GitHub Actions (.github/workflows/imagenes.yml)
+# y deploy.sh exporta TAG con el SHA del commit actual. Sin TAG se usa
+# "latest". "build:" queda para construir a mano si hiciera falta:
+#   docker compose build api
+services:
+  api:
+    image: ghcr.io/felipe4563/hostal-api:${TAG:-latest}
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      # Pisa el PYTHON_PATH del .env (en desarrollo apunta a un Python de Windows).
+      PYTHON_PATH: python3
+    # Red del host: el API escucha en el mismo PORT que tenía con PM2 y llega
+    # a MariaDB con el mismo DB_HOST=localhost del .env. Así no cambia ni el
+    # .env ni el proxy de /api del nginx del VPS.
+    network_mode: host
+    volumes:
+      # Las mismas carpetas que usaba la versión con PM2: las fotos ya subidas
+      # siguen ahí y no hay que migrar nada.
+      - ./backend/uploads:/app/uploads
+      # Misma zona horaria que el VPS, como cuando corría con PM2.
+      - /etc/localtime:/etc/localtime:ro
+
+  frontend:
+    image: ghcr.io/felipe4563/hostal-frontend:${TAG:-latest}
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
+        VITE_BASE_URL: ${VITE_BASE_URL:-}
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+    restart: unless-stopped
+    ports:
+      # El nginx del sistema (fuera de Docker) reenvía aquí. Atado a
+      # 127.0.0.1: desde internet nadie llega directo a este puerto.
+      - "127.0.0.1:3110:80"
