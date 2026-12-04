@@ -25,7 +25,7 @@ const app = express();
 
 const defaultAllowedOrigins = [
   'http://localhost:5173',
-  'hostalsuri.rusoft.dev',
+  'https://hostalsuri.rusoft.dev',
 ];
 
 const envAllowedOrigins = (process.env.CORS_ORIGINS || '')
@@ -86,7 +86,8 @@ app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')));
 const PORT = process.env.PORT || 4000;
 const HOST = process.env.HOST || '0.0.0.0';
 
-app.listen(PORT, async () => {
+// En el VPS el .env pone HOST=127.0.0.1: solo nginx llega al API.
+app.listen(PORT, HOST, async () => {
   console.log(`✅ Servidor corriendo en puerto ${PORT}`);
   console.log(`🌐 Local: http://localhost:${PORT}`);
   console.log(`📱 Red:   http://192.168.1.37:${PORT}`);

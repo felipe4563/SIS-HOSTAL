@@ -28,12 +28,7 @@ services:
 
   frontend:
     image: ghcr.io/felipe4563/hostal-frontend:${TAG:-latest}
-    build:
-      context: ./frontend
-      args:
-        VITE_API_URL: ${VITE_API_URL:-}
-        VITE_BASE_URL: ${VITE_BASE_URL:-}
-        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+    build: ./frontend
     restart: unless-stopped
     ports:
       # El nginx del sistema (fuera de Docker) reenvía aquí. Atado a

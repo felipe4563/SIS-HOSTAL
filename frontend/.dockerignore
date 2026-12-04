@@ -3,7 +3,8 @@ dist
 dev-dist
 .git
 npm-debug.log
-# Las VITE_* llegan como build-args; el .env local nunca entra en la imagen.
+# El .env local nunca entra en la imagen. .env.production sí: es la
+# configuración pública de producción (ver ese archivo).
 .env
 .env.*
-!.env.example
+!.env.production
