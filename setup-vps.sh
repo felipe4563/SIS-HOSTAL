@@ -91,7 +91,10 @@ cierra la sesión SSH, vuelve a entrar y corre de nuevo: bash setup-vps.sh"
   else
     paso "Creando la base '$DB_NAME' y el usuario '$DB_USER'..."
     local db_pass jwt
-    db_pass=$(openssl rand -hex 16)
+    # Mayúscula, minúscula, número y símbolo: lo pide la política de
+    # contraseñas (validate_password) del MySQL del VPS. El "_" no rompe ni
+    # el SQL ni el .env.
+    db_pass="Hs_$(openssl rand -hex 16)_9Q"
     jwt=$(openssl rand -hex 32)
     # Dos usuarios porque, según la config de MariaDB, la conexión desde el
     # contenedor puede llegar como 'localhost' o como '127.0.0.1'.
