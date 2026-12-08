@@ -4,7 +4,11 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // En el build de producción se borran los console.log y console.debug
+  // (datos de reservas y pagos no deben verse en la consola del navegador).
+  // console.warn y console.error se mantienen para diagnosticar fallos.
+  esbuild: command === 'build' ? { pure: ['console.log', 'console.debug'] } : {},
   plugins: [
     tailwindcss(),
     react(),
@@ -61,4 +65,4 @@ export default defineConfig({
     port: 4173,
     strictPort: true,
   },
-})
+}))

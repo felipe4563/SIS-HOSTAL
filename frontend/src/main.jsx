@@ -14,8 +14,6 @@ registerSW({ immediate: true });
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
-console.log('🔑 Google Client ID:', GOOGLE_CLIENT_ID);
-
 if (!GOOGLE_CLIENT_ID) {
   console.error('❌ ERROR: VITE_GOOGLE_CLIENT_ID no está definido en .env');
 }
