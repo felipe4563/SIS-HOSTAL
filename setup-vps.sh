@@ -170,11 +170,14 @@ ENV
     sudo systemctl reload nginx
   fi
 
-  if sudo test -d "/etc/letsencrypt/live/$DOMINIO"; then
-    paso "El certificado HTTPS ya existe."
+  # Lo que importa es que el SITIO tenga HTTPS, no solo que exista el
+  # certificado (puede quedar de una instalación anterior). --reinstall usa el
+  # certificado existente si lo hay, sin pedir uno nuevo.
+  if sudo grep -q "listen 443" "$sitio"; then
+    paso "El sitio ya tiene HTTPS."
   else
-    paso "Sacando el certificado HTTPS (el DNS de $DOMINIO debe apuntar a este VPS)..."
-    sudo certbot --nginx -d "$DOMINIO" --redirect
+    paso "Configurando HTTPS (el DNS de $DOMINIO debe apuntar a este VPS)..."
+    sudo certbot --nginx -d "$DOMINIO" --redirect --reinstall
   fi
 
   # ------------------------------------------------------------------ 5
