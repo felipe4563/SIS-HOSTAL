@@ -19,12 +19,24 @@ set -euo pipefail
 DOMINIO="hostalsuri.rusoft.dev"
 DB_NAME="bd_hostal"
 DB_USER="hostal"
-API_PORT=4020
-FRONT_PORT=3110
 IMAGEN_API="ghcr.io/felipe4563/hostal-api:latest"
 
 paso() { echo; echo "==> $*"; }
 falla() { echo; echo "ERROR: $*" >&2; exit 1; }
+
+# Primer puerto libre desde $1 (el VPS tiene varios sistemas y puertos tomados).
+puerto_libre() {
+  local p=$1
+  while ss -ltn "( sport = :$p )" | grep -q LISTEN; do
+    p=$((p + 1))
+  done
+  echo "$p"
+}
+
+# Valor de VARIABLE=valor en un archivo .env (vacío si no está).
+leer_env() {
+  [ -f "$1" ] && sed -n "s/^$2=//p" "$1" | tr -d '\r' | tail -n 1 || true
+}
 
 main() {
   cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -59,20 +71,19 @@ cierra la sesión SSH, vuelve a entrar y corre de nuevo: bash setup-vps.sh"
   fi
   echo "    OK."
 
-  # Si el API ya corre en Docker, el puerto está ocupado por nosotros: bien.
-  if ! docker compose ps --status running --services 2>/dev/null | grep -qx api; then
-    paso "Revisando que los puertos $API_PORT y $FRONT_PORT estén libres..."
-    local p
-    for p in "$API_PORT" "$FRONT_PORT"; do
-      if ss -ltn "( sport = :$p )" | grep -q LISTEN; then
-        falla "El puerto $p ya lo usa otro programa del VPS:
-$(sudo ss -ltnp "( sport = :$p )")
-Libéralo o cambia el puerto en backend/.env, docker-compose.yml y
-nginx/$DOMINIO.conf."
-      fi
-    done
-    echo "    Libres."
+  # Puertos: si ya se eligieron en una corrida anterior, se reutilizan; si no,
+  # se busca el primero libre. El del API queda en backend/.env (PORT) y el
+  # del frontend en .env de la raíz (FRONT_PORT, lo lee docker compose).
+  paso "Eligiendo puertos..."
+  local API_PORT FRONT_PORT
+  API_PORT=$(leer_env backend/.env PORT)
+  [ -n "$API_PORT" ] || API_PORT=$(puerto_libre 4020)
+  FRONT_PORT=$(leer_env .env FRONT_PORT)
+  if [ -z "$FRONT_PORT" ]; then
+    FRONT_PORT=$(puerto_libre 3120)
+    echo "FRONT_PORT=$FRONT_PORT" > .env
   fi
+  echo "    API: 127.0.0.1:$API_PORT    Frontend: 127.0.0.1:$FRONT_PORT"
 
   # ------------------------------------------------------------------ 2 y 3
   if [ -f backend/.env ]; then
@@ -147,7 +158,10 @@ ENV
     paso "El sitio de nginx ya existe ($sitio): no se toca."
   else
     paso "Instalando el sitio de nginx..."
-    sudo cp "nginx/$DOMINIO.conf" "$sitio"
+    # La plantilla trae 4020 y 3120: se cambian por los puertos elegidos.
+    sed -e "s/127\.0\.0\.1:4020/127.0.0.1:$API_PORT/g" \
+        -e "s/127\.0\.0\.1:3120/127.0.0.1:$FRONT_PORT/g" \
+        "nginx/$DOMINIO.conf" | sudo tee "$sitio" >/dev/null
     sudo ln -sf "$sitio" "/etc/nginx/sites-enabled/$DOMINIO"
     sudo nginx -t
     sudo systemctl reload nginx

@@ -6,7 +6,7 @@ nada: solo descarga la imagen del commit y levanta los contenedores.
 
 | Pieza | Dónde corre |
 |---|---|
-| Frontend (React + Vite) | contenedor `frontend`, `127.0.0.1:3110` |
+| Frontend (React + Vite) | contenedor `frontend`, `127.0.0.1:3120` |
 | API (Express + Python para fotos 360°) | contenedor `api`, red del host, `127.0.0.1:4020` |
 | Base de datos | MariaDB instalado en el VPS, base `bd_hostal` |
 | HTTPS | nginx del VPS + certbot |

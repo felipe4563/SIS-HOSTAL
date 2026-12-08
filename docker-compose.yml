@@ -33,4 +33,5 @@ services:
     ports:
       # El nginx del sistema (fuera de Docker) reenvía aquí. Atado a
       # 127.0.0.1: desde internet nadie llega directo a este puerto.
-      - "127.0.0.1:3110:80"
+      # FRONT_PORT lo elige setup-vps.sh y lo guarda en el .env de la raíz.
+      - "127.0.0.1:${FRONT_PORT:-3120}:80"
