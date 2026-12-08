@@ -19,7 +19,7 @@ set -euo pipefail
 DOMINIO="hostalsuri.rusoft.dev"
 DB_NAME="bd_hostal"
 DB_USER="hostal"
-API_PORT=4000
+API_PORT=4020
 FRONT_PORT=3110
 IMAGEN_API="ghcr.io/felipe4563/hostal-api:latest"
 
